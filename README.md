@@ -20,12 +20,6 @@ npm run db:init        # creates tables and seed data; safe to repeat
 npm run dev            # http://localhost:3000
 ```
 
-With Docker Compose:
-
-```bash
-POSTGRES_PASSWORD=change-me ADMIN_TOKEN=change-me WEBHOOK_SECRET=change-me-too docker compose up --build
-```
-
 ## Tests
 
 The tests run against a real PostgreSQL database and **erase it**, so use a disposable one.
@@ -35,8 +29,6 @@ TEST_DATABASE_URL=postgresql://user:password@localhost:5432/prowider_test npm te
 ```
 
 ## Deploy
-
-**Render:** New > Blueprint > select this repository. `render.yaml` creates the database and web service and generates both secrets. Copy `ADMIN_TOKEN` from the service's Environment tab to use `/test-tools`.
 
 **Vercel:** create a PostgreSQL database (for example on Neon), set `DATABASE_URL`, `ADMIN_TOKEN` and `WEBHOOK_SECRET` in the project, then deploy. The `vercel-build` script initialises the database. Use a pooled connection string and a small `DB_POOL_MAX` such as `3`.
 
