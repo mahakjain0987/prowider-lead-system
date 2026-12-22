@@ -16,7 +16,6 @@ export async function setSetting(db: Db, key: string, value: string) {
   );
 }
 
-/** Fixed one-minute window counter, stored in the database so the app stays stateless. */
 export async function hit(db: Db, key: string): Promise<number> {
   const { rows } = await db.query(
     `INSERT INTO rate_limits AS r (key, window_start, hits) VALUES ($1, date_trunc('minute', now()), 1)
@@ -34,7 +33,6 @@ export async function setProviderActive(db: Db, providerId: number, isActive: bo
   return result.rowCount === 1;
 }
 
-/** Test helper: clears activity and restores the initial state. The audit log is kept. */
 export async function resetDemoData(db: Db) {
   await db.query(`TRUNCATE notifications, lead_assignments, leads, payment_events, payments, settings, rate_limits`);
   await db.query(`UPDATE providers SET quota_used = 0, quota_period = '', is_active = true, subscription_status = 'none'`);

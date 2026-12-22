@@ -14,7 +14,6 @@ export async function listProviders(db: Db) {
   return rows;
 }
 
-/** One query returns the requested page of matching leads for every provider (no N+1). */
 export async function listLeadPages(
   db: Db,
   filter: { search: string; serviceId: number | null; pages: number[]; pageSize: number },

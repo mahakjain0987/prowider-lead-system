@@ -1,4 +1,3 @@
-// Creates the schema and seed data. Idempotent; an advisory lock serialises concurrent boots.
 import { readFile } from "node:fs/promises";
 import pg from "pg";
 

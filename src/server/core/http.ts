@@ -11,7 +11,6 @@ export class AppError extends Error {
 
 const MAX_BODY_BYTES = 10_000;
 
-/** Wraps a route handler: request id, consistent JSON errors, no stack traces to clients. */
 export function route(handler: (request: Request) => Promise<Response>) {
   return async (request: Request): Promise<Response> => {
     const requestId = randomUUID();

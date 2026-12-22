@@ -7,7 +7,6 @@ export const PAGE_SIZE = 5;
 export const dashboardQuery = z.object({
   search: z.string().trim().max(80).default(""),
   serviceId: z.coerce.number().int().min(1).max(3).optional(),
-  // Comma-separated page number per provider, in provider id order.
   pages: z.string().regex(/^\d{1,5}(,\d{1,5}){0,7}$/).default("1"),
 });
 

@@ -10,7 +10,6 @@ import { retryPending } from "./allocation";
 import { createLead } from "./leads";
 import { deliverNotifications } from "./notifications";
 
-/** Fires all submissions concurrently, each on its own database transaction. */
 export async function generateLeads(count: number, serviceId?: number) {
   const results = await Promise.allSettled(Array.from({ length: count }, (_, i) => createLead({
     name: `Test Customer ${i + 1}`,

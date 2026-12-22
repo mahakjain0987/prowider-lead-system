@@ -1,4 +1,3 @@
--- Idempotent: safe to run on every start. Never drops or overwrites existing data.
 CREATE TABLE IF NOT EXISTS services (
   id   int PRIMARY KEY,
   name text NOT NULL UNIQUE
@@ -9,7 +8,7 @@ CREATE TABLE IF NOT EXISTS providers (
   name                text NOT NULL UNIQUE,
   monthly_quota       int  NOT NULL DEFAULT 10 CHECK (monthly_quota >= 0),
   quota_used          int  NOT NULL DEFAULT 0,
-  quota_period        text NOT NULL DEFAULT '',          -- 'YYYY-MM' (UTC) that quota_used belongs to
+  quota_period        text NOT NULL DEFAULT '',
   is_active           boolean NOT NULL DEFAULT true,
   subscription_status text NOT NULL DEFAULT 'none'
     CHECK (subscription_status IN ('none','pending','active','payment_failed')),
@@ -30,7 +29,6 @@ CREATE TABLE IF NOT EXISTS allocation_rules (
   FOREIGN KEY (provider_id, service_id) REFERENCES provider_services(provider_id, service_id)
 );
 
--- Round-robin cursor: id of the last pool provider picked for a service.
 CREATE TABLE IF NOT EXISTS rotation_state (
   service_id       int PRIMARY KEY REFERENCES services(id),
   last_provider_id int NOT NULL DEFAULT 0
@@ -59,7 +57,6 @@ CREATE TABLE IF NOT EXISTS lead_assignments (
 );
 CREATE INDEX IF NOT EXISTS assignments_provider_idx ON lead_assignments (provider_id, assigned_at DESC);
 
--- Outbox: written in the same transaction as the assignment, delivered after commit.
 CREATE TABLE IF NOT EXISTS notifications (
   id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   assignment_id bigint NOT NULL UNIQUE REFERENCES lead_assignments(id),

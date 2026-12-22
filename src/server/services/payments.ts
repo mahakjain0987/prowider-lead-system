@@ -38,11 +38,9 @@ export async function subscribe(providerId: number) {
   });
 }
 
-/** The only path that activates a subscription. Call only after verifySignature. */
 export async function processWebhook(event: z.infer<typeof webhookSchema>) {
   const target = event.type === "payment.succeeded" ? "succeeded" : "failed";
   const outcome = await transaction(async (client) => {
-    // Locking the payment first means concurrent deliveries for it are handled one at a time.
     const payment = await repo.lockPayment(client, event.paymentId);
     if (!payment) throw new AppError(404, "NOT_FOUND", "Payment not found");
     const result = payment.status === "pending" ? "processed" : payment.status === target ? "ignored" : "rejected";
@@ -55,7 +53,6 @@ export async function processWebhook(event: z.infer<typeof webhookSchema>) {
     await audit(client, `payment.${target}`, { paymentId: event.paymentId, providerId: payment.providerId });
     return result;
   });
-  // Thrown after commit so the rejected event stays in the history.
   if (outcome === "rejected") throw new AppError(409, "ILLEGAL_TRANSITION", "Payment is already in a different final state");
   return { received: true, outcome };
 }

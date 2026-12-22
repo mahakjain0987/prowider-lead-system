@@ -1,4 +1,3 @@
-/** Swap this interface for a real provider (SES, Resend, ...). Only the simulated sender ships. */
 export interface EmailSender {
   send(message: { providerId: number; leadId: string }): Promise<void>;
 }

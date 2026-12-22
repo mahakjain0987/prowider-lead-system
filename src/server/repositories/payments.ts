@@ -23,7 +23,6 @@ export async function lockPayment(db: Db, paymentId: string) {
   return (rows[0] ?? null) as { providerId: number; status: PaymentStatus } | null;
 }
 
-/** False when this event id was already recorded: the unique constraint is the idempotency guard. */
 export async function recordEvent(db: Db, event: { eventId: string; paymentId: string; type: string; outcome: string }) {
   const result = await db.query(
     `INSERT INTO payment_events (event_id, payment_id, type, outcome) VALUES ($1, $2, $3, $4)

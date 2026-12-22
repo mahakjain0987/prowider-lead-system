@@ -11,7 +11,6 @@ import { deliverNotifications } from "@/server/services/notifications";
 import { sign, subscribe } from "@/server/services/payments";
 import { updateSettings } from "@/server/services/testTools";
 
-// Runs against a real PostgreSQL database. Its contents are erased.
 const url = process.env.TEST_DATABASE_URL;
 if (!url) throw new Error("Set TEST_DATABASE_URL to a disposable PostgreSQL database");
 Object.assign(process.env, { DATABASE_URL: url, ADMIN_TOKEN: "test-token", WEBHOOK_SECRET: "test-secret", LOG_LEVEL: "silent" });

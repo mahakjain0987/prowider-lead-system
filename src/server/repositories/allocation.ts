@@ -8,10 +8,8 @@ export interface Candidate {
   quota: number;
 }
 
-/** Current quota month. Usage recorded for an earlier month counts as zero. */
 export const PERIOD_SQL = `to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM')`;
 
-/** Lock order is always rotation row, then providers by id, so allocations cannot deadlock. */
 export async function lockRotation(db: Db, serviceId: number): Promise<number> {
   const { rows } = await db.query(`SELECT last_provider_id FROM rotation_state WHERE service_id = $1 FOR UPDATE`, [serviceId]);
   return rows[0].last_provider_id;
@@ -34,7 +32,6 @@ export async function saveRotation(db: Db, serviceId: number, lastProviderId: nu
   await db.query(`UPDATE rotation_state SET last_provider_id = $2 WHERE service_id = $1`, [serviceId, lastProviderId]);
 }
 
-/** Creates assignments, consumes quota and queues notifications for all chosen providers. */
 export async function assign(db: Db, leadId: string, providerIds: number[]) {
   await db.query(
     `UPDATE providers

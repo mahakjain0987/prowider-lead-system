@@ -14,7 +14,6 @@ function withTimeout(work: Promise<void>): Promise<void> {
   return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
 }
 
-/** Sends queued notifications. Only touches notification rows, never assignments. */
 export async function deliverNotifications(filter: { leadId?: string; limit?: number } = {}) {
   const claimed = await repo.claimNotifications(pool(), { leadId: filter.leadId, limit: filter.limit ?? 100 });
   if (!claimed.length) return { sent: 0, failed: 0 };

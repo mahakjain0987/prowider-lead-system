@@ -6,10 +6,6 @@ export interface ClaimedNotification {
   leadId: string;
 }
 
-/**
- * Atomically claims unsent notifications so two workers never send the same one.
- * A claim older than a minute is treated as abandoned (process died mid-send).
- */
 export async function claimNotifications(db: Db, filter: { leadId?: string; limit: number }): Promise<ClaimedNotification[]> {
   const { rows } = await db.query(
     `WITH picked AS (

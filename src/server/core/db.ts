@@ -3,7 +3,6 @@ import { requireEnv } from "./config";
 
 export type Db = pg.Pool | pg.PoolClient;
 
-// One pool per process (kept on globalThis so dev hot-reload does not leak connections).
 const globals = globalThis as unknown as { pgPool?: pg.Pool };
 
 export function pool(): pg.Pool {
@@ -25,7 +24,6 @@ export async function transaction<T>(work: (client: pg.PoolClient) => Promise<T>
   const client = await pool().connect();
   try {
     await client.query("BEGIN");
-    // Set per transaction: connection poolers reject it as a startup parameter.
     await client.query("SET LOCAL statement_timeout = 15000");
     const result = await work(client);
     await client.query("COMMIT");

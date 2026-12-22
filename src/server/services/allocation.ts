@@ -9,7 +9,6 @@ export type AllocationResult =
   | { status: "allocated"; providerIds: number[] }
   | { status: "pending"; reason: string };
 
-/** Must run inside a transaction. Row locks serialise competing allocations until commit. */
 export async function allocate(client: pg.PoolClient, leadId: string, serviceId: number): Promise<AllocationResult> {
   const cursor = await allocationRepo.lockRotation(client, serviceId);
   const candidates = await allocationRepo.lockCandidates(client, serviceId);
@@ -27,7 +26,6 @@ export async function allocate(client: pg.PoolClient, leadId: string, serviceId:
   return { status: "allocated", providerIds: selection.providerIds };
 }
 
-/** Re-attempts pending leads, oldest first, each in its own transaction. */
 export async function retryPending(limit = 50) {
   const pending = await leadRepo.listPendingLeads(pool(), limit);
   let allocated = 0;

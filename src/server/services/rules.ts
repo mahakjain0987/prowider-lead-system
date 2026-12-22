@@ -12,10 +12,6 @@ function unavailability(c: Candidate): string | null {
   return null;
 }
 
-/**
- * Pure selection: every mandatory provider, then round-robin over the pool starting after
- * the last one picked. All-or-nothing: never returns fewer than three providers.
- */
 export function selectProviders(candidates: Candidate[], lastPoolId: number): Selection {
   const mandatory = candidates.filter((c) => c.ruleType === "mandatory");
   const blocked = mandatory.map(unavailability).filter((r): r is string => r !== null);

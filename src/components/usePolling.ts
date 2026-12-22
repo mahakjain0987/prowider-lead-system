@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 
-/** Re-fetches a URL on an interval, one request at a time. Stale data stays visible on errors. */
 export function usePolling<T>(url: string, intervalMs: number) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);

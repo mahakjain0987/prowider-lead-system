@@ -11,7 +11,6 @@ const text = (label: string, min: number, max: number) =>
 
 export const leadSchema = z.strictObject({
   name: text("Name", 2, 80),
-  // Accepts "+91 98765 43210" style input and stores the 10 digits, so duplicates cannot hide behind formatting.
   mobile: z.string().max(20)
     .transform((v) => v.replace(/[\s-]/g, "").replace(/^(\+91|0)(?=\d{10}$)/, ""))
     .pipe(z.string().regex(/^\d{10}$/, "Enter a 10-digit mobile number")),
@@ -20,7 +19,6 @@ export const leadSchema = z.strictObject({
   description: text("Description", 5, 1000),
 });
 
-/** Lead and allocation commit together; notifications go out only after the commit. */
 export async function createLead(input: z.infer<typeof leadSchema>) {
   let outcome;
   try {
@@ -34,7 +32,6 @@ export async function createLead(input: z.infer<typeof leadSchema>) {
     }
     throw error;
   }
-  // The lead is already saved: a delivery problem is recorded for retry, never surfaced as a failed submission.
   await deliverNotifications({ leadId: outcome.leadId }).catch((error) =>
     log("error", "notification delivery error", { leadId: outcome.leadId, error: String(error) }));
   return outcome;
